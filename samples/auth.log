@@ -1,0 +1,12 @@
+2026-11-30T10:00:01Z server01 sshd[1001]: Accepted password for admin from 192.0.2.10 port 52001 ssh2
+2026-11-30T10:01:12Z server01 sshd[1002]: Failed password for root from 203.0.113.42 port 52002 ssh2
+2026-11-30T10:01:18Z server01 sshd[1003]: Failed password for root from 203.0.113.42 port 52003 ssh2
+2026-11-30T10:01:24Z server01 sshd[1004]: Failed password for root from 203.0.113.42 port 52004 ssh2
+2026-11-30T10:01:30Z server01 sshd[1005]: Failed password for root from 203.0.113.42 port 52005 ssh2
+2026-11-30T10:01:36Z server01 sshd[1006]: Failed password for root from 203.0.113.42 port 52006 ssh2
+2026-11-30T10:02:01Z server01 sshd[1007]: Failed password for invalid user guest from 198.51.100.17 port 52007 ssh2
+2026-11-30T10:02:15Z server01 sshd[1008]: Failed password for invalid user test from 198.51.100.17 port 52008 ssh2
+2026-11-30T10:02:29Z server01 sshd[1009]: Failed password for invalid user support from 198.51.100.17 port 52009 ssh2
+2026-11-30T10:03:10Z server01 sshd[1010]: Accepted publickey for developer from 192.0.2.20 port 52010 ssh2
+2026-11-30T10:04:01Z server01 sshd[1011]: Failed password for admin from 192.0.2.30 port 52011 ssh2
+2026-11-30T10:04:15Z server01 sshd[1012]: Accepted password for admin from 192.0.2.30 port 52012 ssh2
