@@ -1,5 +1,6 @@
 # Maven build output
 target/
+dependency-reduced-pom.xml
 
 # Java compiled files
 *.class
@@ -20,7 +21,8 @@ Thumbs.db
 .env
 .venv/
 
-# Database files
+# Database files and generated database directory
+data/
 *.db
 *.sqlite
 *.sqlite3

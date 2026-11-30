@@ -1,25 +1,28 @@
 package com.loganalyzer;
 
+import com.loganalyzer.database.DatabaseManager;
+import com.loganalyzer.database.SecurityRepository;
 import com.loganalyzer.detection.ThreatDetectionEngine;
-import com.loganalyzer.model.LogReadResult;
-import com.loganalyzer.model.SecurityIncident;
-import com.loganalyzer.model.Severity;
-import com.loganalyzer.model.SuspiciousIpSummary;
+import com.loganalyzer.model.*;
 import com.loganalyzer.parser.LogFileReader;
 
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.sql.SQLException;
 import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
 
 /**
- * Entry point for the Cybersecurity Log Analyzer application.
+ * Entry point for the Cybersecurity Log Analyzer.
  */
 public class Main {
 
     public static final String VERSION = "0.1.0";
+
+    private static final Path DEFAULT_DATABASE =
+            Path.of("data", "security.db");
 
     public static String getApplicationName() {
         return "Cybersecurity Log Analyzer";
@@ -47,25 +50,59 @@ public class Main {
             return 0;
         }
 
-        if (args.length != 1) {
-
-            System.err.println("Error: Expected one log file path.");
-
-            printUsage();
-
-            return 2;
-        }
-
-        if (args[0].equals("--help") || args[0].equals("-h")) {
+        if (args[0].equals("--help")
+                || args[0].equals("-h")) {
 
             printUsage();
-
             return 0;
         }
 
         try {
 
+            if (args[0].equals("--db-stats")) {
+
+                if (args.length > 2) {
+                    printUsage();
+                    return 2;
+                }
+
+                Path databasePath = args.length == 2
+                        ? Path.of(args[1])
+                        : DEFAULT_DATABASE;
+
+                DatabaseManager manager =
+                        new DatabaseManager(databasePath);
+
+                manager.initialize();
+
+                SecurityRepository repository =
+                        new SecurityRepository(manager);
+
+                printDatabaseStatistics(
+                        repository.getStatistics()
+                );
+
+                return 0;
+            }
+
+            if (args.length != 1 && args.length != 3) {
+
+                printUsage();
+                return 2;
+            }
+
+            if (args.length == 3
+                    && !args[1].equals("--db")) {
+
+                printUsage();
+                return 2;
+            }
+
             Path logPath = Path.of(args[0]);
+
+            Path databasePath = args.length == 3
+                    ? Path.of(args[2])
+                    : DEFAULT_DATABASE;
 
             LogFileReader reader = new LogFileReader();
 
@@ -83,11 +120,34 @@ public class Main {
                             incidents
                     );
 
+            DatabaseManager manager =
+                    new DatabaseManager(databasePath);
+
+            manager.initialize();
+
+            SecurityRepository repository =
+                    new SecurityRepository(manager);
+
+            DatabaseSaveResult saveResult =
+                    repository.saveAnalysis(
+                            result.events(),
+                            incidents
+                    );
+
             printSummary(logPath, result);
 
             printIncidents(incidents);
 
             printSuspiciousIps(suspiciousIps);
+
+            printDatabaseSaveResult(
+                    manager.getDatabasePath(),
+                    saveResult
+            );
+
+            printDatabaseStatistics(
+                    repository.getStatistics()
+            );
 
             System.out.println();
             System.out.println(
@@ -99,7 +159,15 @@ public class Main {
         } catch (IOException | InvalidPathException e) {
 
             System.err.println(
-                    "Error reading log file: " + e.getMessage()
+                    "File error: " + e.getMessage()
+            );
+
+            return 1;
+
+        } catch (SQLException e) {
+
+            System.err.println(
+                    "Database error: " + e.getMessage()
             );
 
             return 1;
@@ -121,15 +189,17 @@ public class Main {
         System.out.println("Usage:");
 
         System.out.println(
-                "java -jar cybersecurity-log-analyzer-0.1.0.jar <log-file>"
+                "java -jar cybersecurity-log-analyzer-0.1.0.jar "
+                        + "<log-file> [--db <database-path>]"
+        );
+
+        System.out.println(
+                "java -jar cybersecurity-log-analyzer-0.1.0.jar "
+                        + "--db-stats [database-path]"
         );
 
         System.out.println();
-        System.out.println("Example:");
-
-        System.out.println(
-                "java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log"
-        );
+        System.out.println("Default database: " + DEFAULT_DATABASE);
     }
 
     private static void printSummary(
@@ -270,6 +340,88 @@ public class Main {
                     summary.failureRate()
             );
         }
+
+        System.out.println("----------------------------------------");
+    }
+
+    private static void printDatabaseSaveResult(
+            Path databasePath,
+            DatabaseSaveResult result
+    ) {
+
+        System.out.println();
+        System.out.println("Database Storage Summary");
+        System.out.println("----------------------------------------");
+
+        System.out.println("Database: " + databasePath);
+
+        System.out.println(
+                "New events: " + result.insertedEvents()
+        );
+
+        System.out.println(
+                "Duplicate events skipped: "
+                        + result.duplicateEvents()
+        );
+
+        System.out.println(
+                "New incidents: " + result.insertedIncidents()
+        );
+
+        System.out.println(
+                "Duplicate incidents skipped: "
+                        + result.duplicateIncidents()
+        );
+
+        System.out.println(
+                "New evidence links: "
+                        + result.insertedEvidenceLinks()
+        );
+
+        System.out.println("----------------------------------------");
+    }
+
+    private static void printDatabaseStatistics(
+            DatabaseStatistics statistics
+    ) {
+
+        System.out.println();
+        System.out.println("Historical Database Statistics");
+        System.out.println("----------------------------------------");
+
+        System.out.println(
+                "Stored events: " + statistics.totalEvents()
+        );
+
+        System.out.println(
+                "Successful logins: " + statistics.successfulLogins()
+        );
+
+        System.out.println(
+                "Failed logins: " + statistics.failedLogins()
+        );
+
+        System.out.println(
+                "Invalid user attempts: "
+                        + statistics.invalidUserAttempts()
+        );
+
+        System.out.println(
+                "Unique source IPs: " + statistics.uniqueSourceIps()
+        );
+
+        System.out.println(
+                "Stored incidents: " + statistics.totalIncidents()
+        );
+
+        System.out.println("LOW: " + statistics.lowIncidents());
+        System.out.println("MEDIUM: " + statistics.mediumIncidents());
+        System.out.println("HIGH: " + statistics.highIncidents());
+        System.out.println("CRITICAL: " + statistics.criticalIncidents());
+
+        System.out.println(
+                "Evidence links: " + statistics.totalEvidenceLinks()
+        );
 
         System.out.println("----------------------------------------");
     }
