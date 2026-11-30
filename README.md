@@ -1,6 +1,6 @@
 # Cybersecurity Log Analyzer
 
-A Java-based cybersecurity application that analyzes authentication logs, identifies suspicious activity, detects potential security threats, and persistently stores security events and incidents.
+A Java-based cybersecurity application that analyzes authentication logs, detects potentially suspicious activity, persistently stores security records, calculates historical analytics, and generates structured security reports.
 
 ## Project Status
 
@@ -47,15 +47,40 @@ Version: 0.1.0 (In Development)
 - Incident queries by severity
 - Historical database statistics
 
+### Security Analytics
+
+- Authentication success and failure rates
+- Unique source IP and username counts
+- Suspicious IP percentages
+- Source IP activity rankings
+- Targeted account rankings
+- Hourly authentication activity in UTC
+- Incident severity distribution
+- Incident type distribution
+- Historical event timestamp ranges
+
+### Reporting
+
+- Structured JSON analytics using Jackson
+- CSV security event reports
+- CSV security incident reports
+- CSV suspicious IP reports
+- CSV account activity reports
+- CSV hourly activity reports
+- Configurable report output directory
+- UTF-8 encoding
+- CSV field escaping
+- Spreadsheet formula injection mitigation
+
 ### Application
 
 - Command-line log file analysis
 - Authentication statistics
 - Security incident summaries
-- Suspicious IP reporting
+- Historical analytics
 - Configurable database location
 - Executable JAR with bundled dependencies
-- Automated unit and database integration testing
+- Automated unit and integration testing
 
 ## Detection Rules
 
@@ -79,6 +104,7 @@ Severity classifications are project-specific indicators for prioritizing invest
 - SQLite
 - JDBC
 - SQL
+- Jackson
 - JUnit 5
 - Java Regular Expressions
 - Java Collections Framework
@@ -90,7 +116,7 @@ Severity classifications are project-specific indicators for prioritizing invest
 - Java Development Kit (JDK) 21
 - Apache Maven 3.9 or later
 
-SQLite JDBC is downloaded automatically by Maven. A separate SQLite installation is not required.
+Maven automatically downloads the required dependencies. A separate SQLite installation is not required.
 
 ## Build
 
@@ -98,9 +124,9 @@ SQLite JDBC is downloaded automatically by Maven. A separate SQLite installation
 mvn clean package
 ```
 
-## Run
+## Usage
 
-Analyze the included synthetic authentication log:
+### Analyze Authentication Logs
 
 ```bash
 java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log
@@ -108,54 +134,86 @@ java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log
 
 The default database is created automatically at `data/security.db`.
 
-Specify a custom database:
+### Specify a Custom Database
 
 ```bash
 java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log --db data/custom.db
 ```
 
-View historical database statistics:
+### View Historical Database Statistics
 
 ```bash
 java -jar target/cybersecurity-log-analyzer-0.1.0.jar --db-stats
 ```
 
-View statistics from a custom database:
+### View Historical Security Analytics
 
 ```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar --db-stats data/custom.db
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --analytics
 ```
 
-## Example Analysis
+### Generate Security Reports
 
-```text
-Log Analysis Summary
-----------------------------------------
-Total lines: 12
-Parsed events: 12
-Skipped lines: 0
-Successful logins: 3
-Failed logins: 9
-Invalid user attempts: 3
-
-Threat Detection Summary
-----------------------------------------
-Total incidents: 3
-LOW: 0
-MEDIUM: 2
-HIGH: 1
-CRITICAL: 0
-
-Database Storage Summary
-----------------------------------------
-New events: 12
-Duplicate events skipped: 0
-New incidents: 3
-Duplicate incidents skipped: 0
-New evidence links: 10
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --export
 ```
 
-Repeated analysis of the same sample file skips duplicate database records.
+Reports are generated in the `reports/` directory.
+
+### Specify a Custom Report Directory
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --export reports/custom
+```
+
+### Export Reports from a Custom Database
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --export reports/custom data/custom.db
+```
+
+### Display Help
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --help
+```
+
+## Example Analytics
+
+The included synthetic sample contains 12 authentication events and three detectable security incidents.
+
+| Metric | Value |
+|---|---:|
+| Total events | 12 |
+| Successful logins | 3 |
+| Failed logins | 9 |
+| Invalid user attempts | 3 |
+| Authentication success rate | 25% |
+| Authentication failure rate | 75% |
+| Unique source IPs | 5 |
+| Unique usernames | 6 |
+| Suspicious source IPs | 3 |
+| Suspicious IP rate | 60% |
+| Total incidents | 3 |
+| High severity incidents | 1 |
+| Medium severity incidents | 2 |
+
+These results assume the database contains only the included sample records.
+
+## Generated Reports
+
+| File | Description |
+|---|---|
+| security-summary.json | Complete historical analytics |
+| security-events.csv | Stored authentication events |
+| security-incidents.csv | Detected security incidents |
+| suspicious-ips.csv | Suspicious IP statistics |
+| account-activity.csv | Authentication statistics by username |
+| hourly-activity.csv | Authentication activity by UTC hour |
+
+Reports are generated from persisted database records. Repeated exports overwrite files with the same names in the selected output directory.
+
+CSV percentage columns use values between 0 and 100.
 
 ## Database Schema
 
@@ -163,7 +221,7 @@ Repeated analysis of the same sample file skips duplicate database records.
 |---|---|
 | security_events | Stores parsed authentication events and original log messages |
 | security_incidents | Stores detected incidents, severity, timestamps, and descriptions |
-| incident_evidence | Associates incidents with their supporting authentication events |
+| incident_evidence | Associates incidents with supporting authentication events |
 
 The incident_evidence table implements a many-to-many relationship between security events and incidents.
 
@@ -201,7 +259,14 @@ Security Repository
 SQLite Database
         |
         v
-Historical Security Statistics
+Security Analytics Service
+        |
+        v
+Report Exporter
+        |
+        +---- JSON Reports
+        |
+        +---- CSV Reports
 ```
 
 ## Testing
@@ -227,14 +292,21 @@ Automated tests cover:
 - Foreign key enforcement
 - Incident evidence relationships
 - Record fingerprinting
+- Authentication analytics
+- IP and account rankings
+- Hourly activity aggregation
+- JSON serialization
+- CSV report generation
+- CSV field escaping
+- Spreadsheet formula injection mitigation
 
-Database integration tests use isolated temporary databases.
+Database and report integration tests use isolated temporary directories.
 
 ## Current Limitations
 
 - IPv6 addresses and traditional syslog timestamps are not currently supported.
 - Unsupported and malformed entries are counted together as skipped lines.
-- Parsed events are retained in memory during analysis.
+- Parsed events and historical analytics are retained in memory during processing.
 - Threat detection is rule-based and does not establish malicious intent.
 - Brute-force and multiple-account rules aggregate activity across hosts by source IP.
 - Threshold-based incident groups reset after detection to reduce overlapping alerts.
@@ -243,18 +315,23 @@ Database integration tests use isolated temporary databases.
 - Threat detection operates on the current input file, not across all historical database events.
 - Events with identical identifying fields are treated as duplicates.
 - SQLite databases are stored locally without application-level encryption.
+- Hourly analytics include only intervals containing recorded events.
+- Report exports overwrite existing report files and are not transactional as a group.
+- CSV formula protection mitigates common spreadsheet risks but does not guarantee safety in every spreadsheet application.
 
 ## Planned Features
 
-- Advanced security analytics
-- CSV and JSON report generation
 - Interactive terminal dashboard
 - Expanded command-line configuration
+- Final application validation
+- Portfolio documentation and screenshots
 
 ## Security and Privacy
 
 This project is intended for educational purposes and authorized security log analysis. Synthetic authentication logs and documentation-reserved IP addresses are used for development and testing.
 
 Generated databases and reports are excluded from Git version control.
+
+Reports may contain sensitive authentication information, including usernames, IP addresses, and original log messages. Store and share them appropriately.
 
 Detected incidents indicate potentially suspicious activity and require further investigation before conclusions are drawn.
