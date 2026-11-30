@@ -1,12 +1,12 @@
 # Cybersecurity Log Analyzer
 
-A Java-based cybersecurity application that analyzes authentication logs, detects potentially suspicious activity, persistently stores security records, calculates historical analytics, and generates structured security reports.
+A Java-based cybersecurity application that analyzes authentication logs, detects potentially suspicious activity, persistently stores security records, calculates historical analytics, and generates structured security reports through a command-line interface.
 
 ## Project Status
 
-Version: 0.1.0 (In Development)
+Version: 0.1.0 — Final Validation Pending
 
-## Implemented Features
+## Features
 
 ### Log Parsing
 
@@ -33,8 +33,7 @@ Version: 0.1.0 (In Development)
 
 ### Database Integration
 
-- Persistent SQLite database storage
-- JDBC database connectivity
+- Persistent SQLite storage using JDBC
 - Automatic database schema initialization
 - Relational event and incident storage
 - Many-to-many incident evidence relationships
@@ -55,56 +54,41 @@ Version: 0.1.0 (In Development)
 - Source IP activity rankings
 - Targeted account rankings
 - Hourly authentication activity in UTC
-- Incident severity distribution
-- Incident type distribution
+- Incident severity and type distributions
 - Historical event timestamp ranges
 
 ### Reporting
 
 - Structured JSON analytics using Jackson
-- CSV security event reports
-- CSV security incident reports
-- CSV suspicious IP reports
-- CSV account activity reports
-- CSV hourly activity reports
+- Five CSV security reports
 - Configurable report output directory
 - UTF-8 encoding
 - CSV field escaping
 - Spreadsheet formula injection mitigation
 
-### Application
+### Dashboard and CLI
 
-- Command-line log file analysis
-- Authentication statistics
-- Security incident summaries
-- Historical analytics
-- Configurable database location
-- Executable JAR with bundled dependencies
+- Picocli command framework
+- Terminal security operations dashboard
+- ANSI color-coded severity indicators
+- ASCII authentication and severity charts
+- Historical security dashboard
+- Current input file dashboard
+- Configurable detection thresholds
+- Configurable database and report paths
+- Automatically generated command help
+- Plain-text output mode
+- Backward-compatible command syntax
 - Automated unit and integration testing
-
-## Detection Rules
-
-| Detection Rule | Default Threshold | Severity |
-|---|---|---|
-| Brute-force pattern | 5 failed attempts within 5 minutes | High |
-| Multiple-account targeting | 3 distinct usernames within 5 minutes | Medium |
-| Success after failure | 1 prior failed attempt within 5 minutes | Medium |
-| Success after repeated failures | 5 prior failed attempts within 5 minutes | Critical |
-
-Success-after-failure detection requires matching source IP, hostname, and username.
-
-Detection thresholds are configurable through the DetectionConfig class.
-
-Severity classifications are project-specific indicators for prioritizing investigation, not standardized risk assessments.
 
 ## Technologies
 
 - Java 21
 - Apache Maven
 - SQLite
-- JDBC
-- SQL
+- JDBC and SQL
 - Jackson
+- Picocli
 - JUnit 5
 - Java Regular Expressions
 - Java Collections Framework
@@ -124,58 +108,137 @@ Maven automatically downloads the required dependencies. A separate SQLite insta
 mvn clean package
 ```
 
+The executable JAR is generated in the target directory.
+
 ## Usage
-
-### Analyze Authentication Logs
-
-```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log
-```
-
-The default database is created automatically at `data/security.db`.
-
-### Specify a Custom Database
-
-```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log --db data/custom.db
-```
-
-### View Historical Database Statistics
-
-```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar --db-stats
-```
-
-### View Historical Security Analytics
-
-```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar --analytics
-```
-
-### Generate Security Reports
-
-```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar --export
-```
-
-Reports are generated in the `reports/` directory.
-
-### Specify a Custom Report Directory
-
-```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar --export reports/custom
-```
-
-### Export Reports from a Custom Database
-
-```bash
-java -jar target/cybersecurity-log-analyzer-0.1.0.jar --export reports/custom data/custom.db
-```
 
 ### Display Help
 
 ```bash
 java -jar target/cybersecurity-log-analyzer-0.1.0.jar --help
+```
+
+### Display Version
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --version
+```
+
+### Analyze Authentication Logs
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar analyze samples/auth.log
+```
+
+### Display Historical Dashboard
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar dashboard
+```
+
+### Force Color Output
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar dashboard --color
+```
+
+### Disable Color Output
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar dashboard --no-color
+```
+
+### Analyze Logs with Dashboard
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar analyze samples/auth.log --dashboard
+```
+
+### Customize Detection Thresholds
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar analyze samples/auth.log --brute-force-threshold 4 --multiple-account-threshold 3 --success-after-failure-threshold 1 --window-minutes 10
+```
+
+### Specify a Custom Database
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar analyze samples/auth.log --db data/custom.db
+```
+
+### Display Historical Statistics
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar stats
+```
+
+### Display Historical Analytics
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar analytics
+```
+
+### Export Security Reports
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar export
+```
+
+### Specify a Custom Report Directory
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar export --output reports/custom
+```
+
+### Export from a Custom Database
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar export --db data/custom.db --output reports/custom
+```
+
+## Command Reference
+
+| Command | Description |
+|---|---|
+| analyze | Analyze and persist authentication logs |
+| dashboard | Display historical security dashboard |
+| stats | Display historical database statistics |
+| analytics | Display historical security analytics |
+| export | Generate CSV and JSON reports |
+
+Use the --help option after any command to view its available options.
+
+## Detection Configuration
+
+| Option | Default | Minimum |
+|---|---:|---:|
+| --brute-force-threshold | 5 | 2 |
+| --multiple-account-threshold | 3 | 2 |
+| --success-after-failure-threshold | 1 | 1 |
+| --window-minutes | 5 | 1 |
+
+### Detection Rules
+
+| Rule | Default threshold | Severity |
+|---|---|---|
+| Brute-force pattern | 5 failures within 5 minutes | High |
+| Multiple-account targeting | 3 distinct usernames within 5 minutes | Medium |
+| Success after failure | 1 prior failure within 5 minutes | Medium |
+| Success after repeated failures | 5 prior failures within 5 minutes | Critical |
+
+Success-after-failure detection requires matching source IP, hostname, and username.
+
+Severity classifications are project-specific indicators for prioritizing investigation, not standardized risk assessments.
+
+## Backward Compatibility
+
+The original command syntax remains supported:
+
+```bash
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --db-stats
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --analytics
+java -jar target/cybersecurity-log-analyzer-0.1.0.jar --export
 ```
 
 ## Example Analytics
@@ -198,7 +261,7 @@ The included synthetic sample contains 12 authentication events and three detect
 | High severity incidents | 1 |
 | Medium severity incidents | 2 |
 
-These results assume the database contains only the included sample records.
+Results assume default detection thresholds and a database containing only the included sample records.
 
 ## Generated Reports
 
@@ -219,11 +282,11 @@ CSV percentage columns use values between 0 and 100.
 
 | Table | Purpose |
 |---|---|
-| security_events | Stores parsed authentication events and original log messages |
-| security_incidents | Stores detected incidents, severity, timestamps, and descriptions |
-| incident_evidence | Associates incidents with supporting authentication events |
+| security_events | Parsed authentication events and original log messages |
+| security_incidents | Detected incidents, severity, timestamps, and descriptions |
+| incident_evidence | Relationships between incidents and supporting events |
 
-The incident_evidence table implements a many-to-many relationship between security events and incidents.
+The default database location is data/security.db.
 
 Record fingerprints and unique constraints prevent identical event and incident identities from being inserted repeatedly.
 
@@ -238,36 +301,43 @@ The application supports OpenSSH-style authentication logs containing ISO-8601 t
 ## Architecture
 
 ```text
+Command-Line Interface
+          |
+          v
 Authentication Logs
-        |
-        v
+          |
+          v
 SSH Log Parser
-        |
-        v
+          |
+          v
 Structured Security Events
-        |
-        v
+          |
+          v
 Threat Detection Engine
-        |
-        v
-Security Incidents
-        |
-        v
+          |
+          v
 Security Repository
-        |
-        v
+          |
+          v
 SQLite Database
-        |
-        v
+          |
+          v
 Security Analytics Service
-        |
-        v
-Report Exporter
-        |
-        +---- JSON Reports
-        |
-        +---- CSV Reports
+          |
+          +---- Terminal Dashboard
+          |
+          +---- JSON Reports
+          |
+          +---- CSV Reports
 ```
+
+## Exit Codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Successful execution |
+| 1 | Operational error |
+| 2 | Invalid command arguments or detection configuration |
 
 ## Testing
 
@@ -279,14 +349,11 @@ Automated tests cover:
 
 - Application startup
 - Authentication log parsing
-- Event validation
-- File ingestion
-- Threat detection
-- Time-window boundaries
+- Event validation and file ingestion
+- Threat detection and time-window boundaries
 - Severity classification
 - Suspicious IP aggregation
-- Database persistence
-- Duplicate prevention
+- Database persistence and duplicate prevention
 - SQL parameter handling
 - Transaction rollback
 - Foreign key enforcement
@@ -296,9 +363,13 @@ Automated tests cover:
 - IP and account rankings
 - Hourly activity aggregation
 - JSON serialization
-- CSV report generation
-- CSV field escaping
+- CSV generation and field escaping
 - Spreadsheet formula injection mitigation
+- CLI argument validation
+- Configurable detection thresholds
+- Command compatibility
+- Dashboard rendering
+- ANSI color and plain-text output
 
 Database and report integration tests use isolated temporary directories.
 
@@ -313,18 +384,13 @@ Database and report integration tests use isolated temporary directories.
 - Different detection rules may reference the same evidence.
 - Severity classifications are heuristic and may produce false positives.
 - Threat detection operates on the current input file, not across all historical database events.
+- Changing detection thresholds may produce additional historical incidents.
 - Events with identical identifying fields are treated as duplicates.
 - SQLite databases are stored locally without application-level encryption.
 - Hourly analytics include only intervals containing recorded events.
-- Report exports overwrite existing report files and are not transactional as a group.
+- Report exports overwrite existing files and are not transactional as a group.
 - CSV formula protection mitigates common spreadsheet risks but does not guarantee safety in every spreadsheet application.
-
-## Planned Features
-
-- Interactive terminal dashboard
-- Expanded command-line configuration
-- Final application validation
-- Portfolio documentation and screenshots
+- The terminal dashboard is a point-in-time snapshot, not a continuously refreshing monitoring system.
 
 ## Security and Privacy
 
