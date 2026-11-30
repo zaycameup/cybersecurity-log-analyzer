@@ -1,0 +1,38 @@
+# Maven build output
+target/
+
+# Java compiled files
+*.class
+
+# IDE configuration
+.vscode/
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Local environment configuration
+.env
+.venv/
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Generated reports
+reports/
+
+# Log files
+*.log
+
+# Allow synthetic sample logs
+!samples/*.log
