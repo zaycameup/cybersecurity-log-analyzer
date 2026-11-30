@@ -1,11 +1,18 @@
 package com.loganalyzer;
 
+import com.loganalyzer.detection.ThreatDetectionEngine;
 import com.loganalyzer.model.LogReadResult;
+import com.loganalyzer.model.SecurityIncident;
+import com.loganalyzer.model.Severity;
+import com.loganalyzer.model.SuspiciousIpSummary;
 import com.loganalyzer.parser.LogFileReader;
 
 import java.io.IOException;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+import java.util.TreeSet;
 
 /**
  * Entry point for the Cybersecurity Log Analyzer application.
@@ -41,24 +48,51 @@ public class Main {
         }
 
         if (args.length != 1) {
+
             System.err.println("Error: Expected one log file path.");
+
             printUsage();
+
             return 2;
         }
 
         if (args[0].equals("--help") || args[0].equals("-h")) {
+
             printUsage();
+
             return 0;
         }
 
         try {
+
             Path logPath = Path.of(args[0]);
 
             LogFileReader reader = new LogFileReader();
 
             LogReadResult result = reader.read(logPath);
 
+            ThreatDetectionEngine engine =
+                    new ThreatDetectionEngine();
+
+            List<SecurityIncident> incidents =
+                    engine.detect(result.events());
+
+            List<SuspiciousIpSummary> suspiciousIps =
+                    engine.summarizeSuspiciousIps(
+                            result.events(),
+                            incidents
+                    );
+
             printSummary(logPath, result);
+
+            printIncidents(incidents);
+
+            printSuspiciousIps(suspiciousIps);
+
+            System.out.println();
+            System.out.println(
+                    "Log analysis completed successfully."
+            );
 
             return 0;
 
@@ -85,12 +119,14 @@ public class Main {
     private static void printUsage() {
 
         System.out.println("Usage:");
+
         System.out.println(
                 "java -jar cybersecurity-log-analyzer-0.1.0.jar <log-file>"
         );
 
         System.out.println();
         System.out.println("Example:");
+
         System.out.println(
                 "java -jar target/cybersecurity-log-analyzer-0.1.0.jar samples/auth.log"
         );
@@ -113,6 +149,128 @@ public class Main {
         System.out.println("Invalid user attempts: " + result.invalidUserAttempts());
 
         System.out.println("----------------------------------------");
-        System.out.println("Log analysis completed successfully.");
+    }
+
+    private static void printIncidents(
+            List<SecurityIncident> incidents
+    ) {
+
+        System.out.println();
+        System.out.println("Threat Detection Summary");
+        System.out.println("----------------------------------------");
+
+        System.out.println("Total incidents: " + incidents.size());
+
+        for (Severity severity : Severity.values()) {
+
+            long count = incidents.stream()
+                    .filter(incident ->
+                            incident.severity() == severity)
+                    .count();
+
+            System.out.println(severity + ": " + count);
+        }
+
+        if (incidents.isEmpty()) {
+
+            System.out.println(
+                    "No suspicious activity detected by configured rules."
+            );
+
+            return;
+        }
+
+        System.out.println();
+        System.out.println("Detected Security Incidents");
+        System.out.println("----------------------------------------");
+
+        int incidentNumber = 1;
+
+        for (SecurityIncident incident : incidents) {
+
+            System.out.println(
+                    "Incident #" + incidentNumber++
+            );
+
+            System.out.println(
+                    "Type: " + incident.incidentType().getDescription()
+            );
+
+            System.out.println(
+                    "Severity: " + incident.severity()
+            );
+
+            System.out.println(
+                    "Source IP: " + incident.sourceIp()
+            );
+
+            System.out.println(
+                    "First seen: " + incident.firstSeen()
+            );
+
+            System.out.println(
+                    "Last seen: " + incident.lastSeen()
+            );
+
+            System.out.println(
+                    "Targeted users: "
+                            + new TreeSet<>(incident.targetedUsers())
+            );
+
+            System.out.println(
+                    "Evidence events: " + incident.eventCount()
+            );
+
+            System.out.println(
+                    "Description: " + incident.description()
+            );
+
+            System.out.println("----------------------------------------");
+        }
+    }
+
+    private static void printSuspiciousIps(
+            List<SuspiciousIpSummary> summaries
+    ) {
+
+        System.out.println();
+        System.out.println("Suspicious IP Addresses");
+        System.out.println("----------------------------------------");
+
+        System.out.println(
+                "Total suspicious IPs: " + summaries.size()
+        );
+
+        if (summaries.isEmpty()) {
+            return;
+        }
+
+        System.out.println();
+
+        System.out.printf(
+                "%-16s %-10s %8s %8s %10s %10s%n",
+                "IP Address",
+                "Severity",
+                "Failed",
+                "Success",
+                "Incidents",
+                "Fail Rate"
+        );
+
+        for (SuspiciousIpSummary summary : summaries) {
+
+            System.out.printf(
+                    Locale.ROOT,
+                    "%-16s %-10s %8d %8d %10d %9.1f%%%n",
+                    summary.sourceIp(),
+                    summary.highestSeverity(),
+                    summary.failedLogins(),
+                    summary.successfulLogins(),
+                    summary.incidentCount(),
+                    summary.failureRate()
+            );
+        }
+
+        System.out.println("----------------------------------------");
     }
 }
